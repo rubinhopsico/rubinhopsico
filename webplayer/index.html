@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0f14">
+<title>IPTV Web Player</title>
+<style>
+/*
+VOICE: calmo, de sala de TV à noite; o conteúdo (capas e logos) é o protagonista.
+IDEA: um guia de TV escuro, com faixas de categorias e grades de capas.
+PICTURE: as próprias capas e logos, em grade; o player ocupa a tela inteira.
+COLOUR and TYPE: grafite #0d0f14, painéis #171a22, destaque vermelho-coral #ff4d5a; Inter.
+LAYOUT: barra de abas embaixo no celular, no topo no computador; uma coluna.
+*/
+:root{--bg:#0d0f14;--panel:#171a22;--panel2:#1f2330;--line:#2a2f3d;--ink:#eef0f5;--mute:#9aa1b2;--acc:#ff4d5a;--ok:#3ecf8e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1{font-size:30px;line-height:1.1;margin:0}
+h2{font-size:20px;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 120px}
+.top{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);position:sticky;top:0;z-index:5;background:rgba(13,15,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top h2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.icon{width:44px;padding:0}
+input,select{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:16px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent}
+.seg button.on{background:var(--panel2);font-weight:600}
+.hint{font-size:14px;color:var(--mute)}
+.err{color:#ff8a94;font-size:15px;margin-top:12px}
+.list{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);width:100%;text-align:left;min-height:56px}
+.row .t{flex:1;overflow:hidden}
+.row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.row .t small{color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.logo{width:64px;height:42px;border-radius:8px;background:var(--panel2);object-fit:contain;flex:none}
+.hero{text-align:center;padding:48px 8px}
+.hero p{color:var(--mute);max-width:440px;margin:12px auto 24px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(13,15,20,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{border:0;background:none;min-height:58px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button.on{color:var(--acc)}
+.tabs svg{width:22px;height:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;white-space:nowrap}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px 12px}
+.poster{border:0;background:none;padding:0;text-align:left}
+.poster .img{aspect-ratio:2/3;border-radius:10px;background:var(--panel2) center/cover no-repeat;display:block;width:100%;object-fit:cover}
+.poster span{display:block;font-size:13px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.search{margin:4px 0 12px}
+.more{display:flex;justify-content:center;margin:20px 0}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+.spin{width:38px;height:38px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:r 0.9s linear infinite;margin:0 auto 14px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;border:1px solid var(--line);padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.sheet{align-items:center}.sheet>div{border-radius:20px}}
+.det{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:start}
+.det img{width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:var(--panel2)}
+.meta{font-size:14px;color:var(--mute);margin:4px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.ep{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:56px}
+.ep img{width:96px;height:54px;object-fit:cover;border-radius:6px;background:var(--panel2);flex:none}
+.ep small{display:block;color:var(--mute)}
+.player{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
+.player video{flex:1;width:100%;min-height:0;background:#000}
+.pbar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.pbar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,90vw);text-align:center;background:rgba(23,26,34,.95);border:1px solid var(--line);border-radius:16px;padding:20px}
+.pmsg a{color:var(--acc)}
+.star{color:#ffc24b}
+.warn{background:#3a2a10;border:1px solid #6b4a12;color:#ffd892;padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:14px}
+@media(min-width:900px){.tabs{top:0;bottom:auto;left:auto;right:max(4vw,16px);background:none;border:0;grid-template-columns:repeat(5,auto);gap:4px;padding:10px 0}.tabs button{flex-direction:row;min-height:44px;padding:0 12px;font-size:14px}.wrap{padding-bottom:60px}.top{padding-right:560px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>/*__PROXY__*/</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str = v => (v === null || v === undefined || typeof v === 'object') ? '' : String(v).trim();
+const PROXY = !!window.IPTV_PROXY;
+const KINDS = [['live','Ao vivo'],['movie','Filmes'],['series','Séries']];
+const ICON = {
+  live:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 3l4 3 4-3"/></svg>',
+  movie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg>',
+  series:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="15" height="12" rx="2"/><path d="M3 7v11a2 2 0 002 2h11"/><path d="M12 7l4 2-4 2z"/></svg>',
+  fav:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+};
+
+// ---------- armazenamento local (só neste navegador) ----------
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let playlists = store.get('iptv.playlists', []);
+const savePlaylists = () => store.set('iptv.playlists', playlists);
+
+// ---------- rede ----------
+// Com o proxy, todo endereço http://host:porta/caminho vira /p/http/host:porta/caminho no mesmo site.
+function px(url) {
+  if (!url || !PROXY) return url;
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) return url;
+    return location.origin + '/p/' + u.protocol.slice(0, -1) + '/' + u.host + u.pathname + u.search;
+  } catch { return url; }
+}
+async function getText(url) {
+  const r = await fetch(px(url));
+  if (!r.ok) throw new Error('O servidor respondeu com erro ' + r.status + '.');
+  return r.text();
+}
+async function getJSON(url) {
+  const t = await getText(url);
+  try { return JSON.parse(t); } catch { throw new Error('Resposta inesperada do servidor.'); }
+}
+const asList = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+
+function normServer(s) {
+  s = (s || '').trim();
+  if (!s) return null;
+  if (!/^https?:\/\//i.test(s)) s = 'http://' + s;
+  try {
+    const u = new URL(s);
+    let p = u.pathname.replace(/\/(player_api\.php|get\.php)$/i, '').replace(/\/+$/, '');
+    return u.protocol + '//' + u.host + p;
+  } catch { return null; }
+}
+function credsFromM3U(link) {
+  try {
+    const u = new URL(link.trim());
+    const user = u.searchParams.get('username'), pass = u.searchParams.get('password');
+    if (user && pass) return { server: u.protocol + '//' + u.host, username: user, password: pass };
+  } catch {}
+  return null;
+}
+
+// ---------- Xtream Codes ----------
+function xt(pl) {
+  const base = normServer(pl.server);
+  if (!base) throw new Error('Endereço do servidor inválido. Exemplo: http://servidor.com:8080');
+  const q = 'username=' + encodeURIComponent(pl.username) + '&password=' + encodeURIComponent(pl.password);
+  const api = (action, extra = '') => getJSON(base + '/player_api.php?' + q + (action ? '&action=' + action : '') + extra);
+  const stream = (type, id, ext) => base + '/' + type + '/' + encodeURIComponent(pl.username) + '/' + encodeURIComponent(pl.password) + '/' + id + '.' + ext;
+  return {
+    async auth() {
+      let r;
+      try { r = await api(''); } catch (e) { throw e; }
+      const u = r && r.user_info;
+      if (!u || str(u.auth) !== '1') throw new Error('Usuário ou senha incorretos.');
+      if (u.status && str(u.status).toLowerCase() !== 'active') throw new Error('Conta não está ativa (status: ' + str(u.status) + ').');
+      return { status: str(u.status), exp: str(u.exp_date), max: str(u.max_connections), active: str(u.active_cons) };
+    },
+    async load() {
+      const safe = p => p.catch(() => []);
+      const [lc, mc, sc, ls, ms, ss] = await Promise.all([
+        safe(api('get_live_categories')), safe(api('get_vod_categories')), safe(api('get_series_categories')),
+        safe(api('get_live_streams')), safe(api('get_vod_streams')), safe(api('get_series'))
+      ]);
+      const cats = l => asList(l).filter(c => str(c.category_id)).map(c => ({ id: str(c.category_id), name: str(c.category_name) || 'Sem nome' }));
+      return {
+        cats: { live: cats(lc), movie: cats(mc), series: cats(sc) },
+        items: {
+          live: asList(ls).filter(s => str(s.stream_id)).map(s => ({ id: 'live-' + str(s.stream_id), kind: 'live', name: str(s.name) || 'Canal', logo: str(s.stream_icon), cat: str(s.category_id), url: stream('live', str(s.stream_id), 'm3u8') })),
+          movie: asList(ms).filter(s => str(s.stream_id)).map(s => { const ext = str(s.container_extension) || 'mp4'; return { id: 'movie-' + str(s.stream_id), rid: str(s.stream_id), kind: 'movie', name: str(s.name) || 'Filme', logo: str(s.stream_icon), cat: str(s.category_id), url: stream('movie', str(s.stream_id), ext), ext, rating: str(s.rating) }; }),
+          series: asList(ss).filter(s => str(s.series_id)).map(s => ({ id: 'series-' + str(s.series_id), rid: str(s.series_id), kind: 'series', name: str(s.name) || 'Série', logo: str(s.cover), cat: str(s.category_id), plot: str(s.plot), rating: str(s.rating) }))
+        }
+      };
+    },
+    async movieInfo(item) {
+      const r = await api('get_vod_info', '&vod_id=' + item.rid);
+      const i = (r && r.info && !Array.isArray(r.info)) ? r.info : {};
+      return { plot: str(i.plot), genre: str(i.genre), cast: str(i.cast), director: str(i.director), year: str(i.releasedate), duration: str(i.duration), poster: str(i.movie_image) };
+    },
+    async seriesInfo(item) {
+      const r = await api('get_series_info', '&series_id=' + item.rid);
+      const i = (r && r.info && !Array.isArray(r.info)) ? r.info : {};
+      const eps = [];
+      const raw = r && r.episodes;
+      const push = (list, season) => asList(list).forEach(e => {
+        if (!e || !str(e.id)) return;
+        const info = (e.info && !Array.isArray(e.info)) ? e.info : {};
+        eps.push({ season: +str(e.season) || season, num: +str(e.episode_num) || 0, title: str(e.title) || 'Episódio',
+          url: stream('series', str(e.id), str(e.container_extension) || 'mp4'), img: str(info.movie_image), plot: str(info.plot), dur: str(info.duration) });
+      });
+      if (Array.isArray(raw)) raw.forEach((l, n) => push(l, n + 1));
+      else if (raw && typeof raw === 'object') Object.entries(raw).forEach(([k, l]) => push(l, +k || 1));
+      eps.sort((a, b) => a.season - b.season || a.num - b.num);
+      return { plot: str(i.plot) || item.plot, genre: str(i.genre), cast: str(i.cast), year: str(i.releaseDate || i.release_date), cover: str(i.cover) || item.logo, eps };
+    }
+  };
+}
+
+// ---------- M3U ----------
+const EP_RE = /^(.*?)[\s._\-]*S(\d{1,2})\s*[._-]?\s*E(\d{1,4})/i;
+function classify(url, group, name) {
+  const u = url.toLowerCase();
+  if (u.includes('/series/')) return 'series';
+  if (u.includes('/movie/')) return 'movie';
+  if (u.includes('/live/')) return 'live';
+  const g = group.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  if (/serie|novela|anime/.test(g)) return 'series';
+  if (/filme|movie|vod|cinema/.test(g)) return 'movie';
+  if (/\.(mp4|mkv|avi|mov|m4v)(\?|$)/.test(u)) return EP_RE.test(name) ? 'series' : 'movie';
+  return 'live';
+}
+function parseM3U(text) {
+  const out = { cats: { live: [], movie: [], series: [] }, items: { live: [], movie: [], series: [] }, eps: {} };
+  const catIds = { live: new Map(), movie: new Map(), series: new Map() };
+  const catOf = (kind, group) => {
+    const m = catIds[kind];
+    if (!m.has(group)) { const id = kind + '-' + m.size; m.set(group, id); out.cats[kind].push({ id, name: group }); }
+    return m.get(group);
+  };
+  const seriesMap = new Map();
+  let cur = null, n = 0;
+  for (let line of text.split(/\r?\n/)) {
+    line = line.trim();
+    if (!line) continue;
+    if (line.startsWith('#EXTINF')) {
+      const attrs = {};
+      line.replace(/([\w-]+)="([^"]*)"/g, (_, k, v) => { attrs[k.toLowerCase()] = v; });
+      const lastQ = line.lastIndexOf('"');
+      const comma = line.indexOf(',', lastQ > 0 ? lastQ : 0);
+      const name = comma >= 0 ? line.slice(comma + 1).trim() : '';
+      cur = { name: name || attrs['tvg-name'] || 'Sem nome', logo: attrs['tvg-logo'] || '', group: attrs['group-title'] || '' };
+    } else if (line.startsWith('#EXTGRP:')) {
+      if (cur && !cur.group) cur.group = line.slice(8).trim();
+    } else if (line.startsWith('#')) {
+      continue;
+    } else if (cur) {
+      const group = cur.group || 'Sem categoria';
+      const kind = classify(line, group, cur.name);
+      const cat = catOf(kind, group);
+      n++;
+      if (kind === 'series') {
+        const m = cur.name.match(EP_RE);
+        const title = m && m[1].replace(/[\s\-_.|]+$/, '').trim();
+        const key = 'series-' + cat + '-' + (title ? title.toLowerCase() : 'x' + n);
+        if (!seriesMap.has(key)) {
+          const it = { id: key, kind: 'series', name: title || cur.name, logo: cur.logo, cat };
+          seriesMap.set(key, it); out.items.series.push(it); out.eps[key] = [];
+        }
+        out.eps[key].push({ season: m ? +m[2] : 1, num: m ? +m[3] : 1, title: cur.name, url: line, img: cur.logo });
+      } else {
+        out.items[kind].push({ id: kind + '-' + n, kind, name: cur.name, logo: cur.logo, cat, url: line, ext: (line.split('?')[0].split('.').pop() || '').toLowerCase() });
+      }
+      cur = null;
+    }
+  }
+  Object.values(out.eps).forEach(l => l.sort((a, b) => a.season - b.season || a.num - b.num));
+  return out;
+}
+
+// ---------- estado ----------
+let lib = null;   // { pl, cats, items, byCat, eps, account }
+let tab = 'live';
+let selCat = {};  // categoria escolhida por aba
+let limit = 120;
+let query = '';
+let favs = [];
+
+function indexLib(data) {
+  const byCat = {};
+  for (const [k] of KINDS) {
+    byCat[k] = new Map();
+    for (const it of data.items[k]) {
+      if (!byCat[k].has(it.cat)) byCat[k].set(it.cat, []);
+      byCat[k].get(it.cat).push(it);
+    }
+    const known = new Set(data.cats[k].map(c => c.id));
+    for (const id of byCat[k].keys()) if (!known.has(id)) data.cats[k].push({ id, name: id ? 'Outros (' + id + ')' : 'Sem categoria' });
+    data.cats[k] = data.cats[k].filter(c => byCat[k].has(c.id)).map(c => ({ ...c, count: byCat[k].get(c.id).length }));
+  }
+  data.byCat = byCat;
+  return data;
+}
+
+// ---------- telas ----------
+const app = $('#app');
+
+function mixedWarning() {
+  if (PROXY || location.protocol !== 'https:') return '';
+  return '<div class="warn">Este endereço é https e não está usando o proxy. Listas e canais em http provavelmente não vão abrir aqui. Veja o README para publicar com o proxy.</div>';
+}
+
+function screenLists() {
+  lib = null;
+  app.innerHTML = `
+  <div class="wrap">
+    <div style="display:flex;align-items:center;gap:12px;margin:12px 0 20px"><h1 style="flex:1">Minhas listas</h1>
+      ${playlists.length ? '<button class="btn pri" id="add">+ Adicionar</button>' : ''}</div>
+    ${mixedWarning()}
+    ${playlists.length ? `<div class="list">${playlists.map((p, i) => `
+      <div style="display:flex;gap:8px">
+        <button class="row" data-open="${i}"><div class="t"><b>${esc(p.name)}</b><small>${esc(p.kind === 'xtream' ? p.username + ' @ ' + p.server : p.m3u)}</small></div><span class="n">Abrir ›</span></button>
+        <button class="btn icon" data-edit="${i}" aria-label="Editar">✎</button>
+      </div>`).join('')}</div>` : `
+      <div class="hero">${ICON.live.replace('<svg', '<svg width="64" height="64" style="color:var(--acc)"')}
+        <h2 style="margin-top:12px">Nenhuma lista ainda</h2>
+        <p>Adicione sua lista IPTV com usuário, senha e servidor, ou com o link M3U.</p>
+        <button class="btn pri" id="add">+ Adicionar lista</button></div>`}
+    <p class="hint" style="margin-top:28px">Suas listas ficam salvas só neste navegador.</p>
+  </div>`;
+  $('#add')?.addEventListener('click', () => screenForm(null));
+  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openLibrary(playlists[+b.dataset.open]));
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => screenForm(+b.dataset.edit));
+}
+
+function screenForm(index) {
+  const p = index === null ? { id: Date.now().toString(36), name: '', kind: 'xtream', server: '', username: '', password: '', m3u: '' } : { ...playlists[index] };
+  const draw = () => {
+    const conv = p.kind === 'm3u' && credsFromM3U(p.m3u);
+    app.innerHTML = `
+    <div class="top"><button class="btn ghost sm" id="back">‹ Voltar</button><h2>${index === null ? 'Nova lista' : 'Editar lista'}</h2></div>
+    <div class="wrap" style="max-width:560px">
+      <form id="f" autocomplete="off">
+        <div class="seg"><button type="button" data-k="xtream" class="${p.kind === 'xtream' ? 'on' : ''}">Usuário e senha</button><button type="button" data-k="m3u" class="${p.kind === 'm3u' ? 'on' : ''}">Link M3U</button></div>
+        <label for="nm">Nome</label><input id="nm" value="${esc(p.name)}" placeholder="Ex.: Minha TV">
+        ${p.kind === 'xtream' ? `
+          <label for="sv">Servidor</label><input id="sv" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(p.server)}" placeholder="http://servidor.com:8080">
+          <label for="us">Usuário</label><input id="us" autocapitalize="off" spellcheck="false" value="${esc(p.username)}">
+          <label for="pw">Senha</label><input id="pw" type="password" value="${esc(p.password)}">
+          <p class="hint">São os dados que o seu provedor enviou.</p>` : `
+          <label for="mu">Link da lista M3U</label><input id="mu" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(p.m3u)}" placeholder="http://servidor.com/get.php?username=…">
+          ${conv ? '<p class="hint">Este link tem usuário e senha. <button type="button" class="btn sm" id="conv">Converter para usuário e senha</button> para ver capas, sinopses e episódios.</p>' : ''}`}
+        <div class="err" id="err"></div>
+        <div class="actions"><button class="btn pri" id="save" type="submit" style="flex:1">Salvar e abrir</button>
+          ${index !== null ? '<button class="btn" type="button" id="del">Excluir</button>' : ''}</div>
+      </form>
+    </div>`;
+    const read = () => {
+      p.name = $('#nm').value.trim();
+      if (p.kind === 'xtream') { p.server = $('#sv').value.trim(); p.username = $('#us').value.trim(); p.password = $('#pw').value.trim(); }
+      else p.m3u = $('#mu').value.trim();
+    };
+    app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { read(); p.kind = b.dataset.k; draw(); });
+    $('#mu')?.addEventListener('input', e => { const had = !!conv; p.m3u = e.target.value; if (!!credsFromM3U(p.m3u) !== had) { read(); draw(); $('#mu').focus(); } });
+    $('#conv')?.addEventListener('click', () => { read(); Object.assign(p, credsFromM3U(p.m3u), { kind: 'xtream' }); draw(); });
+    $('#back').onclick = screenLists;
+    $('#del')?.addEventListener('click', () => { playlists.splice(index, 1); savePlaylists(); screenLists(); });
+    $('#f').onsubmit = async e => {
+      e.preventDefault(); read();
+      const err = $('#err'); err.textContent = '';
+      if (p.kind === 'xtream' && (!p.server || !p.username || !p.password)) { err.textContent = 'Preencha servidor, usuário e senha.'; return; }
+      if (p.kind === 'm3u' && !/^https?:\/\//i.test(p.m3u)) { err.textContent = 'Cole um link que comece com http:// ou https://'; return; }
+      if (!p.name) p.name = p.kind === 'xtream' ? (normServer(p.server) || 'Minha lista').replace(/^https?:\/\//, '') : 'Lista M3U';
+      if (index === null) playlists.push(p); else playlists[index] = p;
+      savePlaylists();
+      openLibrary(p);
+    };
+  };
+  draw();
+}
+
+function loading(msg, pl) {
+  app.innerHTML = `<div class="wrap" style="text-align:center;padding-top:30vh"><div class="spin"></div><p id="lm">${esc(msg)}</p><p class="hint">${esc(pl.name)}</p><button class="btn ghost" id="cx">Cancelar</button></div>`;
+  $('#cx').onclick = screenLists;
+}
+
+async function openLibrary(pl) {
+  loading('Conectando…', pl);
+  try {
+    let data;
+    if (pl.kind === 'xtream') {
+      const c = xt(pl);
+      const account = await c.auth();
+      if ($('#lm')) $('#lm').textContent = 'Carregando canais, filmes e séries…';
+      data = await c.load();
+      data.account = account; data.client = c;
+    } else {
+      if ($('#lm')) $('#lm').textContent = 'Baixando lista…';
+      const text = await getText(pl.m3u);
+      if (!text.includes('#EXTINF')) throw new Error('O link não parece ser uma lista M3U.');
+      if ($('#lm')) $('#lm').textContent = 'Organizando conteúdo…';
+      await new Promise(r => setTimeout(r, 20));
+      data = parseM3U(text);
+    }
+    if (!$('#lm')) return; // cancelado
+    lib = indexLib(data);
+    lib.pl = pl;
+    if (!KINDS.some(([k]) => lib.items[k].length)) throw new Error('A lista não tem nenhum canal ou conteúdo.');
+    favs = store.get('iptv.favs.' + pl.id, []);
+    tab = KINDS.find(([k]) => lib.items[k].length)[0];
+    selCat = {}; query = ''; limit = 120;
+    screenLibrary();
+  } catch (e) {
+    let msg = e.message || String(e);
+    if (e instanceof TypeError) msg = PROXY ? 'Não foi possível falar com o servidor da lista. Confira o endereço.' : 'O navegador bloqueou o acesso ao servidor (http ou CORS). Use a versão com proxy (veja o README).';
+    app.innerHTML = `<div class="wrap" style="text-align:center;padding-top:22vh"><h2>Não foi possível carregar a lista</h2><p class="hint" style="max-width:460px;margin:12px auto 24px">${esc(msg)}</p>
+      <div class="actions" style="justify-content:center"><button class="btn pri" id="re">Tentar de novo</button><button class="btn" id="bk">Voltar</button></div></div>`;
+    $('#re').onclick = () => openLibrary(pl); $('#bk').onclick = screenLists;
+  }
+}
+
+function img(url, cls, alt = '') {
+  return url ? `<img class="${cls}" loading="lazy" referrerpolicy="no-referrer" src="${esc(px(url))}" alt="${esc(alt)}" onerror="this.removeAttribute('src')">` : `<span class="${cls}" style="display:block"></span>`;
+}
+const isFav = it => favs.some(f => f.id === it.id);
+function toggleFav(it) {
+  favs = isFav(it) ? favs.filter(f => f.id !== it.id) : [it, ...favs];
+  store.set('iptv.favs.' + lib.pl.id, favs);
+}
+
+function itemsHTML(list, kind) {
+  if (!list.length) return '<div class="empty">Nada encontrado.</div>';
+  const shown = list.slice(0, limit);
+  const more = list.length > limit ? `<div class="more"><button class="btn" id="more">Mostrar mais (${list.length - limit})</button></div>` : '';
+  if (kind === 'live') {
+    return `<div class="list">${shown.map(it => `<button class="row" data-id="${esc(it.id)}">${img(it.logo, 'logo')}<div class="t"><b>${esc(it.name)}</b></div>${isFav(it) ? '<span class="star">★</span>' : ''}<span class="n">▶</span></button>`).join('')}</div>${more}`;
+  }
+  return `<div class="grid">${shown.map(it => `<button class="poster" data-id="${esc(it.id)}">${img(it.logo, 'img')}<span>${isFav(it) ? '<span class="star">★</span> ' : ''}${esc(it.name)}</span></button>`).join('')}</div>${more}`;
+}
+
+const findItem = id => { for (const [k] of KINDS) { const f = lib.items[k].find(i => i.id === id); if (f) return f; } return favs.find(f => f.id === id); };
+const match = (name, q) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(q);
+const normQ = q => q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+function screenLibrary() {
+  const tabs = [...KINDS, ['fav', 'Favoritos'], ['search', 'Buscar']];
+  let body = '';
+  if (tab === 'fav') {
+    body = favs.length ? KINDS.map(([k, t]) => { const l = favs.filter(f => f.kind === k); return l.length ? `<h2 style="margin:18px 0 12px">${t}</h2>${itemsHTML(l, k)}` : ''; }).join('')
+      : '<div class="empty">Nenhum favorito ainda. Abra um canal, filme ou série e toque em ☆ Favorito.</div>';
+  } else if (tab === 'search') {
+    const q = normQ(query);
+    body = `<input class="search" id="q" type="search" placeholder="Canais, filmes, séries…" value="${esc(query)}">`;
+    body += q.length < 2 ? '<div class="empty">Digite pelo menos 2 letras.</div>' : KINDS.map(([k, t]) => {
+      const l = lib.items[k].filter(i => match(i.name, q)).slice(0, 60);
+      return l.length ? `<h2 style="margin:18px 0 12px">${t}</h2>${itemsHTML(l, k)}` : '';
+    }).join('') || '<div class="empty">Nada encontrado.</div>';
+  } else {
+    const cats = lib.cats[tab];
+    const cat = selCat[tab] ?? '';
+    const list = cat ? (lib.byCat[tab].get(cat) || []) : lib.items[tab];
+    const q = normQ(query);
+    const filtered = q ? list.filter(i => match(i.name, q)) : list;
+    body = !lib.items[tab].length ? '<div class="empty">Sua lista não tem esse tipo de conteúdo.</div>' : `
+      <div class="chips" id="chips"><button data-cat="" class="${cat ? '' : 'on'}">Todos (${lib.items[tab].length})</button>${cats.map(c => `<button data-cat="${esc(c.id)}" class="${c.id === cat ? 'on' : ''}">${esc(c.name)} (${c.count})</button>`).join('')}</div>
+      <input class="search" id="q" type="search" placeholder="Filtrar ${tab === 'live' ? 'canais' : tab === 'movie' ? 'filmes' : 'séries'}…" value="${esc(query)}">
+      ${itemsHTML(filtered, tab)}`;
+  }
+  const exp = lib.account && lib.account.exp ? new Date(+lib.account.exp * 1000).toLocaleDateString('pt-BR') : '';
+  app.innerHTML = `
+    <div class="top"><button class="btn ghost sm" id="lists">‹ Listas</button><h2>${esc(lib.pl.name)}</h2>
+      ${exp ? `<span class="hint" style="white-space:nowrap">vence ${esc(exp)}</span>` : ''}<button class="btn ghost sm" id="reload" aria-label="Atualizar">⟳</button></div>
+    <nav class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${ICON[k]}${t}</button>`).join('')}</nav>
+    <div class="wrap" id="body">${body}</div>`;
+
+  $('#lists').onclick = screenLists;
+  $('#reload').onclick = () => openLibrary(lib.pl);
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; query = ''; limit = 120; screenLibrary(); scrollTo(0, 0); });
+  app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { selCat[tab] = b.dataset.cat; limit = 120; screenLibrary(); });
+  const on = $('#chips .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  bindItems();
+  const qi = $('#q');
+  if (qi) {
+    let t;
+    qi.oninput = () => { clearTimeout(t); t = setTimeout(() => { query = qi.value; limit = 120; const pos = qi.selectionStart; screenLibrary(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch {} }, 250); };
+  }
+  $('#more')?.addEventListener('click', () => { const y = scrollY; limit += 240; screenLibrary(); scrollTo(0, y); });
+}
+
+function bindItems(root = app) {
+  root.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+    const it = findItem(b.dataset.id);
+    if (!it) return;
+    if (it.kind === 'live') play(it.name, it.url, it);
+    else if (it.kind === 'movie') showMovie(it);
+    else showSeries(it);
+  });
+}
+
+function sheet(html) {
+  const s = document.createElement('div');
+  s.className = 'sheet';
+  s.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`;
+  s.onclick = e => { if (e.target === s) close(); };
+  const close = () => { s.remove(); document.removeEventListener('keydown', key); if (lib && (tab === 'fav' || tab === 'live')) screenLibrary(); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  document.body.appendChild(s);
+  return { el: s.firstChild, close };
+}
+const favBtn = it => `<button class="btn" data-fav>${isFav(it) ? '★ Favorito' : '☆ Favorito'}</button>`;
+function bindFav(root, it) {
+  const b = root.querySelector('[data-fav]');
+  if (b) b.onclick = () => { toggleFav(it); b.textContent = isFav(it) ? '★ Favorito' : '☆ Favorito'; };
+}
+const line = (t, v) => v ? `<p class="meta"><b>${t}:</b> ${esc(v)}</p>` : '';
+
+async function showMovie(it) {
+  const s = sheet(`<div class="det">${img(it.logo, '', it.name)}<div><h2>${esc(it.name)}</h2><div id="mi" class="hint">Carregando informações…</div></div></div>
+    <div class="actions"><button class="btn pri" id="pl" style="flex:1">▶ Assistir</button>${favBtn(it)}<button class="btn" id="cl">Fechar</button></div>
+    ${['mkv', 'avi', 'wmv', 'flv'].includes(it.ext) ? `<p class="hint">Este filme está em .${esc(it.ext)}. Alguns navegadores (como o Safari do iPhone) não tocam esse formato.</p>` : ''}
+    <div id="mp"></div>`);
+  s.el.querySelector('#pl').onclick = () => play(it.name, it.url, it);
+  s.el.querySelector('#cl').onclick = s.close;
+  bindFav(s.el, it);
+  let info = {};
+  if (lib.client && it.rid) { try { info = await lib.client.movieInfo(it); } catch {} }
+  const mi = s.el.querySelector('#mi'); if (!mi) return;
+  mi.innerHTML = line('Ano', info.year) + line('Duração', info.duration) + line('Gênero', info.genre) + line('Nota', it.rating && it.rating !== '0' ? it.rating : '');
+  if (!mi.innerHTML) mi.textContent = '';
+  s.el.querySelector('#mp').innerHTML = (info.plot ? `<p>${esc(info.plot)}</p>` : '') + line('Diretor', info.director) + line('Elenco', info.cast);
+  if (info.poster) { const im = s.el.querySelector('.det img'); if (im) im.src = px(info.poster); }
+}
+
+async function showSeries(it) {
+  const s = sheet(`<div class="det">${img(it.logo, '', it.name)}<div><h2>${esc(it.name)}</h2><div id="si" class="hint"></div></div></div>
+    <div class="actions">${favBtn(it)}<button class="btn" id="cl">Fechar</button></div>
+    <div id="sb"><div class="spin"></div><p class="hint" style="text-align:center">Carregando episódios…</p></div>`);
+  s.el.querySelector('#cl').onclick = s.close;
+  bindFav(s.el, it);
+  const sb = s.el.querySelector('#sb');
+  let d;
+  try {
+    d = lib.client && it.rid ? await lib.client.seriesInfo(it) : { eps: (lib.eps && lib.eps[it.id]) || [] };
+  } catch (e) {
+    sb.innerHTML = `<p class="err">Não foi possível carregar os episódios. ${esc(e.message)}</p>`;
+    return;
+  }
+  s.el.querySelector('#si').innerHTML = line('Lançamento', d.year) + line('Gênero', d.genre) + (d.plot ? `<p style="color:var(--ink);font-size:15px">${esc(d.plot)}</p>` : '') + line('Elenco', d.cast);
+  const seasons = [...new Set(d.eps.map(e => e.season))].sort((a, b) => a - b);
+  let season = seasons[0];
+  const draw = () => {
+    const eps = d.eps.filter(e => e.season === season);
+    sb.innerHTML = (seasons.length > 1 ? `<div class="chips">${seasons.map(n => `<button data-s="${n}" class="${n === season ? 'on' : ''}">Temporada ${n}</button>`).join('')}</div>` : '') +
+      (eps.length ? `<div class="list">${eps.map((e, i) => `<button class="ep" data-ep="${i}">${e.img ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(px(e.img))}" alt="" onerror="this.removeAttribute('src')">` : ''}<div style="flex:1;overflow:hidden"><b>${e.num ? e.num + '. ' : ''}${esc(e.title)}</b>${e.dur ? `<small>${esc(e.dur)}</small>` : ''}</div><span>▶</span></button>`).join('')}</div>` : '<p class="hint">Nenhum episódio disponível.</p>');
+    sb.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { season = +b.dataset.s; draw(); });
+    sb.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => { const e = eps[+b.dataset.ep]; play(it.name + ' — ' + e.title, e.url); });
+  };
+  draw();
+}
+
+// ---------- player ----------
+let hls = null;
+function loadHls() {
+  if (window.Hls) return Promise.resolve(window.Hls);
+  return new Promise((ok, fail) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js';
+    sc.onload = () => ok(window.Hls); sc.onerror = () => fail(new Error('Não foi possível carregar o hls.js'));
+    document.head.appendChild(sc);
+  });
+}
+function play(title, url, item) {
+  const src = px(url);
+  const p = document.createElement('div');
+  p.className = 'player';
+  p.innerHTML = `<div class="pbar"><button class="btn sm" id="px">✕ Fechar</button><b>${esc(title)}</b>${item ? `<button class="btn sm" data-fav>${isFav(item) ? '★' : '☆'}</button>` : ''}</div>
+    <video id="vd" controls autoplay playsinline></video><div class="pmsg" id="pm"><div class="spin"></div>Carregando…</div>`;
+  document.body.appendChild(p);
+  const v = p.querySelector('#vd'), pm = p.querySelector('#pm');
+  const close = () => { if (hls) { hls.destroy(); hls = null; } v.pause(); v.removeAttribute('src'); v.load(); p.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  p.querySelector('#px').onclick = close;
+  if (item) { const fb = p.querySelector('[data-fav]'); fb.onclick = () => { toggleFav(item); fb.textContent = isFav(item) ? '★' : '☆'; }; }
+  const fail = why => {
+    pm.style.display = '';
+    pm.innerHTML = `<b>Não foi possível reproduzir</b><p class="hint">${esc(why)}</p><p class="hint">O canal pode estar fora do ar ou o formato não é suportado por este navegador.</p>
+      <p><a href="vlc-x-callback://x-callback-url/stream?url=${encodeURIComponent(url)}">Abrir no VLC</a> · <a href="#" id="cp">Copiar link</a></p>`;
+    pm.querySelector('#cp').onclick = e => { e.preventDefault(); navigator.clipboard?.writeText(url).then(() => e.target.textContent = 'Copiado!', () => {}); };
+  };
+  v.addEventListener('playing', () => { pm.style.display = 'none'; });
+  v.addEventListener('waiting', () => { pm.style.display = ''; pm.innerHTML = '<div class="spin"></div>Carregando…'; });
+  v.addEventListener('error', () => fail(v.error ? 'Código de erro ' + v.error.code : 'Erro desconhecido'));
+  const isHls = /\.m3u8(\?|$)/i.test(url);
+  // iPhone/iPad e Safari tocam HLS nativamente; nos outros navegadores usamos o hls.js.
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent));
+  const nativeHls = apple && v.canPlayType('application/vnd.apple.mpegurl');
+  if (isHls && !nativeHls) {
+    loadHls().then(Hls => {
+      if (!Hls.isSupported()) { v.src = src; return; }
+      hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+      hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(d.details || 'Erro HLS'); });
+      hls.loadSource(src); hls.attachMedia(v);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
+    }).catch(e => fail(e.message));
+  } else {
+    v.src = src;
+    v.play().catch(() => { pm.innerHTML = 'Toque em ▶ para começar'; });
+  }
+}
+
+screenLists();
+}
+</script>
+</body>
+</html>
