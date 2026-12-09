@@ -1,0 +1,41 @@
+name: Build do app iOS (IPTV Player)
+
+on:
+  push:
+    paths:
+      - "IPTVPlayer/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar projeto Xcode
+        working-directory: IPTVPlayer
+        run: xcodegen generate
+
+      - name: Compilar (sem assinatura)
+        working-directory: IPTVPlayer
+        run: |
+          xcodebuild -project IPTVPlayer.xcodeproj -target IPTVPlayer \
+            -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Gerar IPA não assinado
+        run: |
+          mkdir -p Payload
+          cp -R IPTVPlayer/build/Release-iphoneos/IPTVPlayer.app Payload/
+          zip -qry IPTVPlayer-unsigned.ipa Payload
+
+      - name: Publicar IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: IPTVPlayer-unsigned-ipa
+          path: IPTVPlayer-unsigned.ipa
