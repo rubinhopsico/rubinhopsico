@@ -16,21 +16,22 @@ body{font-family:"Inter Display","Inter",sans-serif;color:#fff;position:relative
 .grain{position:absolute;inset:0;opacity:.10;mix-blend-mode:overlay}
 .bokeh{position:absolute;border-radius:50%;filter:blur(2px)}
 .frame{position:absolute;inset:34px;border:1px solid rgba(232,193,112,.28);border-radius:28px}
-.wrap{position:absolute;inset:0;padding:136px 86px 0;display:flex;flex-direction:column;align-items:center}
+.wrap{position:absolute;inset:0;padding:62px 86px 0;display:flex;flex-direction:column;align-items:center}
+.logo{width:340px;height:auto;display:block;filter:drop-shadow(0 6px 24px rgba(0,0,0,.5))}
 .brand{font-weight:800;letter-spacing:.42em;font-size:30px;color:#f3d99b;display:flex;align-items:center;gap:22px}
 .brand:before,.brand:after{content:"";width:90px;height:1px;background:linear-gradient(90deg,transparent,#e8c170)}
 .brand:after{transform:scaleX(-1)}
-.pill{margin-top:0;padding:16px 48px;border-radius:999px;font-weight:800;font-size:32px;letter-spacing:.32em;
+.pill{margin-top:26px;padding:16px 48px;border-radius:999px;font-weight:800;font-size:32px;letter-spacing:.32em;
  color:#1a1206;background:linear-gradient(180deg,#ffe7a8,#d9a441 55%,#b07a22);
  box-shadow:0 10px 40px rgba(217,164,65,.45), inset 0 1px 0 rgba(255,255,255,.7)}
-h1{margin-top:34px;text-align:center;font-weight:800;line-height:.95;letter-spacing:-.02em}
+h1{margin-top:20px;text-align:center;font-weight:800;line-height:.95;letter-spacing:-.02em}
 h1 .l1{display:block;font-size:76px;color:#e9eefb}
 h1 .l2{display:block;font-size:150px;margin-top:10px;
  background:linear-gradient(180deg,#fff6da 0%,#f2cf7f 40%,#c98f2e 75%,#8a5a14 100%);
  -webkit-background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px rgba(217,164,65,.35))}
-.sub{margin-top:22px;font-size:34px;font-weight:500;color:#c9d3ea;text-align:center;line-height:1.35}
+.sub{margin-top:16px;font-size:34px;font-weight:500;color:#c9d3ea;text-align:center;line-height:1.35}
 .sub b{color:#fff;font-weight:700}
-.hero{position:relative;width:100%;height:410px;margin-top:0}
+.hero{position:relative;width:100%;height:316px;margin-top:-4px}
 .hero svg{position:absolute;left:50%;transform:translateX(-50%);top:0}
 .deadline{position:relative;margin-top:-10px;width:100%;border-radius:30px;padding:34px 40px;
  background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
@@ -44,19 +45,19 @@ h1 .l2{display:block;font-size:150px;margin-top:10px;
 .dl-h{font-size:52px;font-weight:800;line-height:1.05;margin-top:8px}
 .dl-h span{color:#ffcf6b}
 .dl-s{font-size:25px;color:#b9c3db;margin-top:10px;font-weight:500}
-.steps{width:100%;margin-top:26px;display:flex;gap:18px}
+.steps{width:100%;margin-top:20px;display:flex;gap:18px}
 .step{flex:1;border-radius:24px;padding:26px 22px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10)}
 .step .n{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:26px;color:#1a1206;
  background:linear-gradient(180deg,#ffe7a8,#d9a441 60%,#b07a22);box-shadow:0 6px 20px rgba(217,164,65,.4)}
 .step .t{margin-top:16px;font-size:25px;font-weight:700;line-height:1.2}
 .step .d{margin-top:8px;font-size:20px;color:#aab5cf;line-height:1.3;font-weight:500}
-.mails{width:100%;margin-top:20px;text-align:center}
+.mails{width:100%;margin-top:16px;text-align:center}
 .mails .lbl{font-size:24px;letter-spacing:.24em;color:#f3d99b;font-weight:700}
 .mail{margin-top:6px;display:flex;align-items:center;justify-content:center;gap:16px;
  font-size:32px;font-weight:600;color:#fff;padding:10px 24px;border-radius:18px;
  background:linear-gradient(90deg,rgba(232,193,112,0),rgba(232,193,112,.10),rgba(232,193,112,0))}
 .mail svg{flex:0 0 34px}
-.foot{margin-top:22px;text-align:center}
+.foot{margin-top:18px;text-align:center}
 .foot .cta{display:inline-block;font-size:30px;font-weight:800;letter-spacing:.06em;padding:24px 56px;border-radius:999px;
  color:#1a1206;background:linear-gradient(180deg,#ffe7a8,#e0ad4c 55%,#b07a22);
  box-shadow:0 18px 50px rgba(217,164,65,.5), inset 0 2px 0 rgba(255,255,255,.7)}
@@ -67,12 +68,13 @@ h1 .l2{display:block;font-size:150px;margin-top:10px;
 <svg class="grain" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
 <div class="frame"></div>
 <div class="wrap">
+  <img class="logo" src="logo-kaedo-branco.png" alt="Kaedo Professional">
   <div class="pill">PRÉ-VENDA</div>
   <h1><span class="l1">Garanta seu pedido</span><span class="l2">JANEIRO</span></h1>
   <p class="sub">Reserve agora e tenha <b>estoque garantido</b><br>com entrega em <b>janeiro de 2027</b>.</p>
 
   <div class="hero">
-  <svg width="720" height="448" viewBox="0 0 900 560">
+  <svg width="570" height="355" viewBox="0 0 900 560">
    <defs>
     <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c48a"/><stop offset="1" stop-color="#cf9f5f"/></linearGradient>
     <linearGradient id="left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9824a"/><stop offset="1" stop-color="#8e5f31"/></linearGradient>
