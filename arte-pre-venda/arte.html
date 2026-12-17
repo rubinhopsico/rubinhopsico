@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#05070d}
+body{font-family:"Inter Display","Inter",sans-serif;color:#fff;position:relative}
+.bg{position:absolute;inset:0;
+ background:
+  radial-gradient(900px 700px at 50% 38%, rgba(214,168,82,.30), transparent 70%),
+  radial-gradient(700px 500px at 85% 8%, rgba(40,80,160,.35), transparent 70%),
+  radial-gradient(800px 600px at 10% 95%, rgba(30,60,130,.35), transparent 70%),
+  linear-gradient(180deg,#070b16 0%,#0a1020 45%,#05070d 100%);}
+.rays{position:absolute;left:50%;top:640px;width:2400px;height:2400px;transform:translate(-50%,-50%);
+ background:repeating-conic-gradient(from 0deg, rgba(255,214,140,.07) 0deg 3deg, transparent 3deg 14deg);
+ -webkit-mask:radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, transparent 55%);}
+.grain{position:absolute;inset:0;opacity:.10;mix-blend-mode:overlay}
+.bokeh{position:absolute;border-radius:50%;filter:blur(2px)}
+.frame{position:absolute;inset:34px;border:1px solid rgba(232,193,112,.28);border-radius:28px}
+.wrap{position:absolute;inset:0;padding:84px 86px 0;display:flex;flex-direction:column;align-items:center}
+.brand{font-weight:800;letter-spacing:.42em;font-size:30px;color:#f3d99b;display:flex;align-items:center;gap:22px}
+.brand:before,.brand:after{content:"";width:90px;height:1px;background:linear-gradient(90deg,transparent,#e8c170)}
+.brand:after{transform:scaleX(-1)}
+.pill{margin-top:40px;padding:14px 34px;border-radius:999px;font-weight:800;font-size:26px;letter-spacing:.28em;
+ color:#1a1206;background:linear-gradient(180deg,#ffe7a8,#d9a441 55%,#b07a22);
+ box-shadow:0 10px 40px rgba(217,164,65,.45), inset 0 1px 0 rgba(255,255,255,.7)}
+h1{margin-top:34px;text-align:center;font-weight:800;line-height:.95;letter-spacing:-.02em}
+h1 .l1{display:block;font-size:76px;color:#e9eefb}
+h1 .l2{display:block;font-size:150px;margin-top:10px;
+ background:linear-gradient(180deg,#fff6da 0%,#f2cf7f 40%,#c98f2e 75%,#8a5a14 100%);
+ -webkit-background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px rgba(217,164,65,.35))}
+.sub{margin-top:22px;font-size:34px;font-weight:500;color:#c9d3ea;text-align:center;line-height:1.35}
+.sub b{color:#fff;font-weight:700}
+.hero{position:relative;width:100%;height:410px;margin-top:0}
+.hero svg{position:absolute;left:50%;transform:translateX(-50%);top:0}
+.deadline{position:relative;margin-top:-10px;width:100%;border-radius:30px;padding:34px 40px;
+ background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+ border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.15);
+ display:flex;align-items:center;gap:34px;backdrop-filter:blur(10px)}
+.cal{flex:0 0 170px;height:178px;border-radius:22px;overflow:hidden;background:#fbf7ee;
+ box-shadow:0 18px 40px rgba(0,0,0,.55);text-align:center;color:#1b1407}
+.cal .m{background:linear-gradient(180deg,#d33a2c,#a3221a);color:#fff;font-weight:800;font-size:24px;letter-spacing:.2em;padding:12px 0}
+.cal .d{font-size:96px;font-weight:800;line-height:1.15;letter-spacing:-.04em}
+.dl-t{font-size:26px;letter-spacing:.22em;font-weight:700;color:#f3d99b}
+.dl-h{font-size:52px;font-weight:800;line-height:1.05;margin-top:8px}
+.dl-h span{color:#ffcf6b}
+.dl-s{font-size:25px;color:#b9c3db;margin-top:10px;font-weight:500}
+.steps{width:100%;margin-top:26px;display:flex;gap:18px}
+.step{flex:1;border-radius:24px;padding:26px 22px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.10)}
+.step .n{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:26px;color:#1a1206;
+ background:linear-gradient(180deg,#ffe7a8,#d9a441 60%,#b07a22);box-shadow:0 6px 20px rgba(217,164,65,.4)}
+.step .t{margin-top:16px;font-size:25px;font-weight:700;line-height:1.2}
+.step .d{margin-top:8px;font-size:20px;color:#aab5cf;line-height:1.3;font-weight:500}
+.mails{width:100%;margin-top:20px;text-align:center}
+.mails .lbl{font-size:24px;letter-spacing:.24em;color:#f3d99b;font-weight:700}
+.mail{margin-top:6px;display:flex;align-items:center;justify-content:center;gap:16px;
+ font-size:32px;font-weight:600;color:#fff;padding:10px 24px;border-radius:18px;
+ background:linear-gradient(90deg,rgba(232,193,112,0),rgba(232,193,112,.10),rgba(232,193,112,0))}
+.mail svg{flex:0 0 34px}
+.foot{margin-top:22px;text-align:center}
+.foot .cta{display:inline-block;font-size:30px;font-weight:800;letter-spacing:.06em;padding:24px 56px;border-radius:999px;
+ color:#1a1206;background:linear-gradient(180deg,#ffe7a8,#e0ad4c 55%,#b07a22);
+ box-shadow:0 18px 50px rgba(217,164,65,.5), inset 0 2px 0 rgba(255,255,255,.7)}
+.foot .note{margin-top:12px;font-size:21px;color:#8d98b3;font-weight:500;letter-spacing:.04em}
+</style></head><body>
+<div class="bg"></div><div class="rays"></div>
+<div id="bokeh"></div>
+<svg class="grain" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<div class="frame"></div>
+<div class="wrap">
+  <div class="brand">KAEDO</div>
+  <div class="pill">PRÉ-VENDA · PRÉ-COMPRA</div>
+  <h1><span class="l1">Garanta seu pedido</span><span class="l2">JANEIRO</span></h1>
+  <p class="sub">Reserve agora e tenha <b>estoque garantido</b><br>com entrega em <b>janeiro de 2027</b>.</p>
+
+  <div class="hero">
+  <svg width="720" height="448" viewBox="0 0 900 560">
+   <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c48a"/><stop offset="1" stop-color="#cf9f5f"/></linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9824a"/><stop offset="1" stop-color="#8e5f31"/></linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6a39"/><stop offset="1" stop-color="#5f3d1c"/></linearGradient>
+    <linearGradient id="tape" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6e2b3" stop-opacity=".85"/><stop offset="1" stop-color="#d8b676" stop-opacity=".85"/></linearGradient>
+    <radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <pattern id="fib" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="transparent"/><path d="M0 3h6" stroke="#000" stroke-opacity=".05"/></pattern>
+    <symbol id="box" viewBox="-150 -170 300 340" overflow="visible">
+      <polygon points="0,-90 150,-15 0,60 -150,-15" fill="url(#top)"/>
+      <polygon points="-150,-15 0,60 0,170 -150,95" fill="url(#left)"/>
+      <polygon points="0,60 150,-15 150,95 0,170" fill="url(#right)"/>
+      <polygon points="-150,-15 0,60 0,170 -150,95" fill="url(#fib)"/>
+      <polygon points="0,60 150,-15 150,95 0,170" fill="url(#fib)"/>
+      <polygon points="-26,-77 124,-2 150,-15 0,-90" fill="url(#tape)" opacity="0"/>
+      <polygon points="-75,-52.5 75,22.5 95,12.5 -55,-62.5" fill="url(#tape)"/>
+      <polygon points="75,22.5 95,12.5 95,47 75,57" fill="#e7cf98" opacity=".8"/>
+      <path d="M0 60 L0 170" stroke="#3a240f" stroke-opacity=".5" stroke-width="1.5"/>
+      <path d="M-150 -15 L0 60 L150 -15" stroke="#fff3d6" stroke-opacity=".55" stroke-width="1.5" fill="none"/>
+      <g transform="translate(-75,70) skewY(26.6)"><rect x="-48" y="-22" width="96" height="44" rx="4" fill="#f7f1e3" opacity=".92"/>
+        <rect x="-40" y="-14" width="52" height="5" fill="#333"/><rect x="-40" y="-4" width="70" height="3" fill="#777"/><rect x="-40" y="3" width="60" height="3" fill="#777"/>
+        <g fill="#222">${'' }</g></g>
+    </symbol>
+   </defs>
+   <ellipse cx="450" cy="300" rx="420" ry="260" fill="url(#glow)"/>
+   <ellipse cx="450" cy="535" rx="400" ry="34" fill="url(#shadow)"/>
+   <use href="#box" x="150" y="200" width="300" height="340"/>
+   <use href="#box" x="450" y="200" width="300" height="340"/>
+   <use href="#box" x="300" y="40" width="300" height="340"/>
+   <!-- selo -->
+   <g transform="translate(790,110) rotate(12)">
+     <circle r="92" fill="#b3261e"/><circle r="92" fill="url(#glow)" opacity=".2"/>
+     <circle r="80" fill="none" stroke="#ffd7cf" stroke-width="2" stroke-dasharray="4 6"/>
+     <text y="-22" text-anchor="middle" font-family="Inter Display" font-weight="800" font-size="20" fill="#ffe1da" letter-spacing="3">ESTOQUE</text>
+     <text y="12" text-anchor="middle" font-family="Inter Display" font-weight="800" font-size="34" fill="#fff">LIMITADO</text>
+     <text y="42" text-anchor="middle" font-family="Inter Display" font-weight="700" font-size="17" fill="#ffe1da" letter-spacing="2">RESERVE JÁ</text>
+   </g>
+  </svg>
+  </div>
+
+  <div class="deadline">
+    <div class="cal"><div class="m">DEZ</div><div class="d">28</div></div>
+    <div>
+      <div class="dl-t">PRAZO FINAL</div>
+      <div class="dl-h">Envie seu pedido<br>até <span>28 de dezembro</span></div>
+      <div class="dl-s">Depois dessa data, não garantimos a reserva.</div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="t">Envie seu pedido</div><div class="d">Por e-mail, até 28/12</div></div>
+    <div class="step"><div class="n">2</div><div class="t">Receba o orçamento</div><div class="d">Na 1ª quinzena de janeiro</div></div>
+    <div class="step"><div class="n">3</div><div class="t">Dê o seu OK</div><div class="d">Estoque garantido e entrega em janeiro</div></div>
+  </div>
+
+  <div class="mails">
+    <div class="lbl">ENVIE PARA</div>
+    <div class="mail"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#f3d99b" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>kaedo@kaedo.com.br</div>
+    <div class="mail"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#f3d99b" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>carlos.eduardo@kaedo.com.br</div>
+    <div class="mail"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#f3d99b" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>carlos.junior@kaedogroup.com.br</div>
+  </div>
+  <div class="foot">
+    <div class="cta">FAÇA JÁ SUA PRÉ-COMPRA</div>
+    <div class="note">Orçamento enviado na 1ª quinzena de janeiro para sua aprovação.</div>
+  </div>
+</div>
+<script>
+const b=document.getElementById('bokeh');let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
+for(let i=0;i<38;i++){const d=document.createElement('div');d.className='bokeh';const z=6+r()*46;
+d.style.cssText=`width:${z}px;height:${z}px;left:${r()*1080}px;top:${r()*1920}px;background:radial-gradient(circle,rgba(255,${200+r()*40|0},${120+r()*60|0},${.15+r()*.35}),transparent 70%)`;b.appendChild(d);}
+</script>
+</body></html>
